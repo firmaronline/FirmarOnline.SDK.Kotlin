@@ -1,0 +1,22 @@
+{
+    "name": "PSC SDK Kotlin",
+    "version": "1.0.0",
+    "description": "Kotlin SDK para la API REST de Firmar Online PSC",
+    "main": "src/main/kotlin/com/firmar/online/psc/example/PscSdkExample.kt",
+    "scripts": {
+        "build": "gradle build",
+        "run": "gradle run",
+        "test": "gradle test",
+        "clean": "gradle clean"
+    },
+    "kotlin": {
+        "version": "1.9.20",
+        "jvmTarget": "11",
+        "sourceCompatibility": "11"
+    },
+    "dependencies": {
+        "kotlinx-coroutines-core": "1.7.3",
+        "ktor-client-core": "2.3.6",
+        "kotlinx-serialization-json": "1.6.0"
+    }
+}
