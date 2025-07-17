@@ -17,6 +17,7 @@ SDK moderno y completo de Kotlin para la API REST de Firmar Online PSC (Platafor
 - ✅ **Null safety** nativo de Kotlin
 - ✅ **Extension functions** para mayor comodidad
 - ✅ **Manejo robusto de errores** con sealed classes
+- ✅ **Interoperabilidad con Java** mediante adaptadores
 
 ## 📦 Instalación
 
@@ -151,6 +152,132 @@ runBlocking {
     
     File("documento_firmado.pdf").writeBytes(signedDocument)
 }
+```
+
+## 🔄 Uso desde Java
+
+El SDK incluye adaptadores específicos para Java que convierten las corrutinas de Kotlin en CompletableFuture, permitiendo un uso natural desde código Java.
+
+### Configuración en Java
+
+```java
+import com.firmar.online.psc.java.PscClientJava;
+
+// Crear cliente para producción
+PscClientJava client = PscClientJava.production("tu-api-key");
+
+// Crear cliente para sandbox/desarrollo
+PscClientJava client = PscClientJava.sandbox("tu-api-key");
+
+// Cerrar cliente cuando ya no se necesite
+client.close();
+```
+
+### Crear Sobre Simple en Java
+
+```java
+import com.firmar.online.psc.java.PscClientJava;
+import com.firmar.online.psc.model.*;
+import java.util.concurrent.CompletableFuture;
+
+// Crear documento
+DocumentContent document = new DocumentContent(
+    "Contrato.pdf",
+    pdfBase64Content
+);
+
+// Crear widget de firma
+Widget widget = new Widget(
+    null,                      // b64Image
+    null,                      // customText
+    null,                      // rotation
+    200,                       // width
+    50,                        // height
+    1,                         // page
+    100,                       // x
+    200                        // y
+);
+
+// Crear destinatario
+SingleDocumentRecipient recipient = new SingleDocumentRecipient(
+    "Juan Pérez",              // name
+    "juan@example.com",        // email
+    null,                      // cardId
+    null,                      // phoneNumber
+    null,                      // deviceId
+    RecipientAuthenticationType.BASIC, // authType
+    RecipientActionType.BIO_SIGNATURE, // actionType
+    widget,                    // widget
+    null,                      // accessCode
+    null                       // attachments
+);
+
+// Crear sobre
+SimpleDocumentSet documentSet = new SimpleDocumentSet(
+    "Mi Contrato",             // documentSetName
+    "Contrato de servicios",   // description
+    null,                      // reference
+    null,                      // teamId
+    "Mi Empresa",              // senderName
+    "empresa@example.com",     // senderMail
+    30,                        // expirationDaysTimeout
+    false,                     // ltv
+    null,                      // corporateSignature
+    document,                  // document
+    recipient                  // recipient
+);
+
+// Enviar a la API usando CompletableFuture
+CompletableFuture<String> future = client.getDocumentSets().createSimpleDocumentSet(documentSet);
+
+// Manejar resultado
+future.thenAccept(documentSetId -> {
+    System.out.println("Sobre creado: " + documentSetId);
+}).exceptionally(ex -> {
+    System.err.println("Error: " + ex.getMessage());
+    return null;
+});
+
+// O esperar resultado de forma síncrona
+try {
+    String documentSetId = future.get();
+    System.out.println("Sobre creado: " + documentSetId);
+} catch (Exception e) {
+    System.err.println("Error: " + e.getMessage());
+}
+```
+
+### Consultar Estado del Sobre en Java
+
+```java
+client.getDocumentSets().getDocumentSet(documentSetId)
+    .thenAccept(info -> {
+        System.out.println("Estado: " + info.getStatusCode());
+        System.out.println("Creado: " + info.getCreationDate());
+        
+        if (info.getRecipients() != null) {
+            for (RecipientInfo recipient : info.getRecipients()) {
+                System.out.println("Destinatario: " + recipient.getName());
+            }
+        }
+    });
+```
+
+### Descargar Documento Firmado en Java
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+client.getDocuments().downloadSignedDocument(documentId)
+    .thenAccept(bytes -> {
+        try {
+            Files.write(Paths.get("documento_firmado.pdf"), bytes);
+            System.out.println("Documento guardado correctamente");
+        } catch (Exception e) {
+            System.err.println("Error al guardar: " + e.getMessage());
+        }
+    });
 ```
 
 ## 🛠️ API Avanzada
@@ -335,7 +462,9 @@ fun `should create document set successfully`() = runTest {
 
 ## 📚 Ejemplos Completos
 
-Ver el directorio `src/main/kotlin/com/firmar/online/psc/example/` para ejemplos completos.
+Ver los directorios:
+- `src/main/kotlin/com/firmar/online/psc/example/` para ejemplos en Kotlin
+- `src/main/java/com/firmar/online/psc/example/` para ejemplos en Java
 
 ## 🆚 Comparación con SDK Java
 
@@ -381,6 +510,7 @@ val documentSet = simpleDocumentSet {
 - [Guía de Migración](docs/migration-guide.md)
 - [Referencia de API](docs/api-reference.md)
 - [Ejemplos Avanzados](docs/advanced-examples.md)
+- [Uso desde Java](docs/java-interop.md)
 
 ## 🤝 Contribuir
 
