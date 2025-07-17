@@ -157,6 +157,7 @@ class PscClient(private val config: PscConfig) : AutoCloseable {
          * @return Cliente PSC configurado desde variables de entorno
          * @throws IllegalArgumentException si no se encuentra PSC_API_KEY
          */
+        @JvmStatic
         fun fromEnvironment(): PscClient {
             return PscClient(PscConfig.fromEnvironment())
         }
@@ -179,6 +180,7 @@ class PscClient(private val config: PscConfig) : AutoCloseable {
          * @param apiKey Tu API key para el entorno de sandbox
          * @return Cliente PSC configurado para sandbox
          */
+        @JvmStatic
         fun sandbox(apiKey: String): PscClient {
             return PscClient(PscConfig.sandbox(apiKey))
         }
@@ -199,6 +201,7 @@ class PscClient(private val config: PscConfig) : AutoCloseable {
          * @param apiKey Tu API key para el entorno de producción
          * @return Cliente PSC configurado para producción
          */
+        @JvmStatic
         fun production(apiKey: String): PscClient {
             return PscClient(PscConfig.production(apiKey))
         }

@@ -28,6 +28,7 @@ data class PscConfig(
         /**
          * Configuración desde variables de entorno
          */
+        @JvmStatic
         fun fromEnvironment(): PscConfig {
             val apiKey = System.getenv("PSC_API_KEY")
             val bearerToken = System.getenv("PSC_BEARER_TOKEN")
@@ -43,6 +44,7 @@ data class PscConfig(
         /**
          * Configuración para desarrollo/sandbox
          */
+        @JvmStatic
         fun sandbox(apiKey: String): PscConfig = PscConfig(
             baseUrl = "https://restapi.firmar.info",
             apiKey = apiKey,
@@ -52,6 +54,7 @@ data class PscConfig(
         /**
          * Configuración para producción
          */
+        @JvmStatic
         fun production(apiKey: String): PscConfig = PscConfig(
             baseUrl = "https://restapi.firmar.online",
             apiKey = apiKey
