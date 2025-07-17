@@ -6,6 +6,8 @@
 
 SDK moderno y multiplataforma en Kotlin para la API REST de Firmar Online PSC (Plataforma de Servicios de Confianza).
 
+Desarrollado por **Edatalia Data Solutions S.L. / Firmar.Online**.
+
 **🎉 ¡Ahora con soporte multiplataforma!**
 
 ## 🚀 Características
@@ -504,6 +506,6 @@ MIT License - ver [LICENSE](LICENSE) para detalles.
 
 ## 🆘 Soporte
 
-- **Email**: support@firmar.online
+- **Email**: soporte@edatalia.com
 - **Documentación**: https://docs.firmar.online
 - **Issues**: GitHub Issues

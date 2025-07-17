@@ -191,4 +191,4 @@ dependencies {
 
 **¡Gracias por usar PSC SDK Kotlin!** 🎉
 
-Para soporte: support@firmar.online
+Para soporte: soporte@edatalia.com

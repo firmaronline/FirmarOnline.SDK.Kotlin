@@ -6,6 +6,8 @@
 
 SDK moderno de JavaScript/TypeScript para la API REST de Firmar Online PSC (Plataforma de Servicios de Confianza).
 
+Desarrollado por **Edatalia Data Solutions S.L. / Firmar.Online**.
+
 **🎉 ¡Completamente funcional y listo para producción!**
 
 ## 🚀 Características
@@ -384,6 +386,6 @@ MIT License - ver [LICENSE](LICENSE) para detalles.
 
 ## 🆘 Soporte
 
-- **Email**: support@firmar.online
+- **Email**: soporte@edatalia.com
 - **Documentación**: https://docs.firmar.online
 - **Issues**: GitHub Issues

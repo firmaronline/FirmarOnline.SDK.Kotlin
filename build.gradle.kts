@@ -156,9 +156,9 @@ publishing {
             
             developers {
                 developer {
-                    id.set("firmar-online")
-                    name.set("Firmar Online Team")
-                    email.set("support@firmar.online")
+                    id.set("edatalia")
+                    name.set("Edatalia Data Solutions S.L. / Firmar.Online")
+                    email.set("soporte@edatalia.com")
                 }
             }
         }
