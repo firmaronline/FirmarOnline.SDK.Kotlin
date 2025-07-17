@@ -1,0 +1,65 @@
+{
+    "folders": [
+        {
+            "name": "PSC SDK Kotlin",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "kotlin.compiler.jvm.target": "11",
+        "java.configuration.updateBuildConfiguration": "automatic",
+        "gradle.nestedProjects": true,
+        "files.associations": {
+            "*.kt": "kotlin",
+            "*.kts": "kotlin"
+        },
+        "terminal.integrated.cwd": "${workspaceFolder}",
+        "kotlin.languageServer.enabled": true,
+        "kotlin.debugAdapter.enabled": true
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "🚀 Run Kotlin Example",
+                "type": "shell",
+                "command": "gradle",
+                "args": ["run"],
+                "group": {
+                    "kind": "build",
+                    "isDefault": true
+                },
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": true,
+                    "panel": "new",
+                    "showReuseMessage": false,
+                    "clear": true
+                },
+                "problemMatcher": []
+            }
+        ]
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "type": "kotlin",
+                "request": "launch",
+                "name": "🚀 Debug Kotlin Example",
+                "mainClass": "com.firmar.online.psc.example.PscSdkExampleKt",
+                "projectRoot": "${workspaceFolder}",
+                "preLaunchTask": "🚀 Run Kotlin Example"
+            }
+        ]
+    },
+    "extensions": {
+        "recommendations": [
+            "fwcd.kotlin",
+            "mathiasfrohlich.kotlin",
+            "vscjava.vscode-java-pack",
+            "vscjava.vscode-gradle"
+        ]
+    }
+}

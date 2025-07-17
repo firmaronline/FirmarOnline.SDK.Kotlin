@@ -1,10 +1,9 @@
 plugins {
-    kotlin("jvm") version "1.9.20"
+    kotlin("multiplatform") version "1.9.20"
     kotlin("plugin.serialization") version "1.9.20"
-    application
-    `maven-publish`
-    `java-library`
     id("org.jetbrains.dokka") version "1.9.10"
+    `maven-publish`
+    application
 }
 
 group = "com.firmar.online"
@@ -14,52 +13,128 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
-    // Kotlin
-    implementation("org.jetbrains.kotlin:kotlin-stdlib")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4") // Compatible con Java 8
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:1.6.4") // Para CompletableFuture
+kotlin {
+    // Configuración para JVM (Java/Kotlin)
+    jvm {
+        jvmToolchain(8)
+        withJavadocJar()
+        withSourcesJar()
+    }
     
-    // HTTP Client
-    implementation("io.ktor:ktor-client-core:2.0.3") // Versión compatible con Java 8
-    implementation("io.ktor:ktor-client-cio:2.0.3")
-    implementation("io.ktor:ktor-client-content-negotiation:2.0.3")
-    implementation("io.ktor:ktor-client-logging:2.0.3")
+    // Configuración para JavaScript
+    js(IR) {
+        browser()
+        nodejs()
+        binaries.executable()
+    }
     
-    // Serialization
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.3.3") // Compatible con Java 8
-    implementation("io.ktor:ktor-serialization-kotlinx-json:2.0.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.3.3") // Compatible con Java 8
+    // Configuración para WebAssembly
+    wasm {
+        browser()
+        binaries.executable()
+    }
     
-    // Logging
-    implementation("ch.qos.logback:logback-classic:1.2.11") // Compatible con Java 8
+    // Configuración para iOS
+    ios {
+        binaries {
+            framework {
+                baseName = "PscSdk"
+            }
+        }
+    }
     
-    // Testing
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.4")
-    testImplementation("io.ktor:ktor-client-mock:2.0.3")
-    testImplementation("io.mockk:mockk:1.12.5") // Compatible con Java 8
+    // Configuración para macOS
+    macosX64 {
+        binaries {
+            framework {
+                baseName = "PscSdk"
+            }
+        }
+    }
+    
+    macosArm64 {
+        binaries {
+            framework {
+                baseName = "PscSdk"
+            }
+        }
+    }
+    
+    // Configuración de los source sets
+    sourceSets {
+        val commonMain by getting {
+            dependencies {
+                // Dependencias comunes para todas las plataformas
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+                implementation("io.ktor:ktor-client-core:2.3.5")
+                implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
+                implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.5")
+                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+                implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.1")
+            }
+        }
+        
+        val commonTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+                implementation("io.ktor:ktor-client-mock:2.3.5")
+            }
+        }
+        
+        val jvmMain by getting {
+            dependencies {
+                // Dependencias específicas para JVM
+                implementation("io.ktor:ktor-client-cio:2.3.5")
+                implementation("io.ktor:ktor-client-logging:2.3.5")
+                implementation("ch.qos.logback:logback-classic:1.4.11")
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-jdk8:1.7.3") // Para CompletableFuture
+            }
+        }
+        
+        val jvmTest by getting {
+            dependencies {
+                implementation("io.mockk:mockk:1.13.7")
+            }
+        }
+        
+        val jsMain by getting {
+            dependencies {
+                implementation("io.ktor:ktor-client-js:2.3.5")
+            }
+        }
+        
+        val wasmMain by getting {
+            dependencies {
+                implementation("io.ktor:ktor-client-js:2.3.5") // Usar cliente JS para WASM
+            }
+        }
+        
+        val iosMain by getting {
+            dependencies {
+                implementation("io.ktor:ktor-client-darwin:2.3.5")
+            }
+        }
+        
+        val macosX64Main by getting {
+            dependencies {
+                implementation("io.ktor:ktor-client-darwin:2.3.5")
+            }
+        }
+        
+        val macosArm64Main by getting {
+            dependencies {
+                implementation("io.ktor:ktor-client-darwin:2.3.5")
+            }
+        }
+    }
 }
 
-tasks.test {
+tasks.named<Test>("jvmTest") {
     useJUnitPlatform()
 }
 
-kotlin {
-    jvmToolchain(8)
-    
-    // Configuración para interoperabilidad con Java
-    // Comentado temporalmente para permitir la compilación
-    // explicitApi() // Hace que las declaraciones de API sean explícitas (public, internal, etc.)
-}
-
-java {
-    withJavadocJar()
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
-
+// Configuración de la aplicación principal para JVM
 application {
     mainClass.set("com.firmar.online.psc.example.PscSdkExampleKt")
 }
@@ -68,33 +143,31 @@ application {
 tasks.register<JavaExec>("runJavaExample") {
     group = "application"
     description = "Ejecuta el ejemplo de uso del SDK desde Java"
-    classpath = sourceSets["main"].runtimeClasspath
+    classpath = kotlin.jvm().compilations["main"].output.classesDirs + 
+                project.configurations.getByName("jvmRuntimeClasspath")
     mainClass.set("com.firmar.online.psc.example.PscSdkJavaExample")
 }
 
+// Configuración de publicación para todas las plataformas
 publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
+    publications.withType<MavenPublication> {
+        pom {
+            name.set("PSC SDK Kotlin Multiplatform")
+            description.set("Kotlin Multiplatform SDK para la API REST de Firmar Online PSC")
+            url.set("https://firmar.online")
             
-            pom {
-                name.set("PSC SDK Kotlin")
-                description.set("Kotlin SDK para la API REST de Firmar Online PSC - Compatible con Java")
-                url.set("https://firmar.online")
-                
-                licenses {
-                    license {
-                        name.set("MIT License")
-                        url.set("https://opensource.org/licenses/MIT")
-                    }
+            licenses {
+                license {
+                    name.set("MIT License")
+                    url.set("https://opensource.org/licenses/MIT")
                 }
-                
-                developers {
-                    developer {
-                        id.set("firmar-online")
-                        name.set("Firmar Online Team")
-                        email.set("support@firmar.online")
-                    }
+            }
+            
+            developers {
+                developer {
+                    id.set("firmar-online")
+                    name.set("Firmar Online Team")
+                    email.set("support@firmar.online")
                 }
             }
         }

@@ -1,15 +1,16 @@
-# PSC SDK Kotlin
+# PSC SDK Kotlin Multiplatform
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/firmar-online/psc-sdk-kotlin)
 [![Kotlin](https://img.shields.io/badge/kotlin-1.9.20-purple.svg)](https://kotlinlang.org/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-SDK moderno y completo de Kotlin para la API REST de Firmar Online PSC (Plataforma de Servicios de Confianza).
+SDK moderno y multiplataforma en Kotlin para la API REST de Firmar Online PSC (Plataforma de Servicios de Confianza).
 
-**🎉 ¡Completamente funcional y listo para producción!**
+**🎉 ¡Ahora con soporte multiplataforma!**
 
 ## 🚀 Características
 
+- ✅ **Multiplataforma** con soporte para JVM, JavaScript, iOS y más
 - ✅ **API moderna** con Kotlin Coroutines para operaciones asíncronas
 - ✅ **DSL fluido** para construcción intuitiva de sobres
 - ✅ **Type-safe** con Kotlin Serialization
@@ -17,32 +18,46 @@ SDK moderno y completo de Kotlin para la API REST de Firmar Online PSC (Platafor
 - ✅ **Null safety** nativo de Kotlin
 - ✅ **Extension functions** para mayor comodidad
 - ✅ **Manejo robusto de errores** con sealed classes
-- ✅ **Interoperabilidad con Java** mediante adaptadores
+- ✅ **Interoperabilidad** con Java, JavaScript, Swift y más
 
 ## 📦 Instalación
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
+// Para JVM
 dependencies {
-    implementation("com.firmar.online:psc-sdk-kotlin:1.0.0")
+    implementation("com.firmar.online:psc-sdk-kotlin-jvm:1.0.0")
+}
+
+// Para JavaScript
+dependencies {
+    implementation("com.firmar.online:psc-sdk-kotlin-js:1.0.0")
+}
+
+// Para iOS
+dependencies {
+    implementation("com.firmar.online:psc-sdk-kotlin-native:1.0.0")
+}
+
+// Para multiplatforma
+kotlin {
+    sourceSets {
+        val commonMain by getting {
+            dependencies {
+                implementation("com.firmar.online:psc-sdk-kotlin:1.0.0")
+            }
+        }
+    }
 }
 ```
 
-### Gradle (Groovy)
-
-```groovy
-dependencies {
-    implementation 'com.firmar.online:psc-sdk-kotlin:1.0.0'
-}
-```
-
-### Maven
+### Maven (Solo JVM)
 
 ```xml
 <dependency>
     <groupId>com.firmar.online</groupId>
-    <artifactId>psc-sdk-kotlin</artifactId>
+    <artifactId>psc-sdk-kotlin-jvm</artifactId>
     <version>1.0.0</version>
 </dependency>
 ```
@@ -64,13 +79,6 @@ val config = pscConfig {
 val client = PscClient(config)
 ```
 
-### Configuración desde Variables de Entorno
-
-```kotlin
-// Variables de entorno: PSC_API_KEY, PSC_BASE_URL
-val client = PscClient.fromEnvironment()
-```
-
 ### Configuración por Entorno
 
 ```kotlin
@@ -79,6 +87,15 @@ val client = PscClient.sandbox("tu-api-key")
 
 // Producción
 val client = PscClient.production("tu-api-key")
+```
+
+### Configuración desde Variables de Entorno (Solo JVM)
+
+```kotlin
+// Variables de entorno: PSC_API_KEY, PSC_BASE_URL
+import com.firmar.online.psc.PscClientJvm
+
+val client = PscClientJvm.fromEnvironment()
 ```
 
 ## 🎯 Uso Básico
@@ -141,16 +158,55 @@ runBlocking {
 }
 ```
 
-### Descargar Documento Firmado
+## 🌐 Uso en Diferentes Plataformas
+
+### JVM (Kotlin/Java)
 
 ```kotlin
-runBlocking {
-    val signedDocument = client.documents.downloadSignedDocument(
-        documentSetId = documentSetId,
-        documentId = documentId
-    )
+import com.firmar.online.psc.PscClient
+import kotlinx.coroutines.runBlocking
+
+fun main() = runBlocking {
+    val client = PscClient.production("tu-api-key")
     
-    File("documento_firmado.pdf").writeBytes(signedDocument)
+    // Usar el cliente...
+    
+    client.close()
+}
+```
+
+### JavaScript
+
+```kotlin
+import com.firmar.online.psc.PscClient
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+
+fun main() {
+    val mainScope = MainScope()
+    
+    mainScope.launch {
+        val client = PscClient.production("tu-api-key")
+        
+        // Usar el cliente...
+        
+        client.close()
+    }
+}
+```
+
+### iOS/Swift
+
+```swift
+// En Swift, después de importar el framework generado
+import PscSdk
+
+func usePscSdk() {
+    let client = PscClientKt.production(apiKey: "tu-api-key")
+    
+    // Usar el cliente...
+    
+    client.close()
 }
 ```
 
@@ -237,47 +293,96 @@ future.thenAccept(documentSetId -> {
     System.err.println("Error: " + ex.getMessage());
     return null;
 });
+```
 
-// O esperar resultado de forma síncrona
-try {
-    String documentSetId = future.get();
-    System.out.println("Sobre creado: " + documentSetId);
-} catch (Exception e) {
-    System.err.println("Error: " + e.getMessage());
+## 🔧 Uso desde JavaScript/TypeScript
+
+Después de compilar el proyecto con Kotlin/JS, puedes usar el SDK desde JavaScript o TypeScript:
+
+### JavaScript
+
+```javascript
+const { PscClient } = require('psc-sdk-kotlin');
+
+async function example() {
+    const client = PscClient.production("tu-api-key");
+    
+    try {
+        // Usar el cliente...
+        const documentSetId = await client.documentSets.createSimpleDocumentSet(documentSet);
+        console.log("Sobre creado:", documentSetId);
+    } finally {
+        client.close();
+    }
 }
+
+example();
 ```
 
-### Consultar Estado del Sobre en Java
+### TypeScript
 
-```java
-client.getDocumentSets().getDocumentSet(documentSetId)
-    .thenAccept(info -> {
-        System.out.println("Estado: " + info.getStatusCode());
-        System.out.println("Creado: " + info.getCreationDate());
+```typescript
+import { PscClient, SimpleDocumentSet } from 'psc-sdk-kotlin';
+
+async function example() {
+    const client = PscClient.production("tu-api-key");
+    
+    try {
+        // Crear sobre...
+        const documentSet: SimpleDocumentSet = {
+            documentSetName: "Mi Contrato",
+            senderMail: "empresa@example.com",
+            // ...resto de propiedades
+        };
         
-        if (info.getRecipients() != null) {
-            for (RecipientInfo recipient : info.getRecipients()) {
-                System.out.println("Destinatario: " + recipient.getName());
-            }
-        }
-    });
+        const documentSetId = await client.documentSets.createSimpleDocumentSet(documentSet);
+        console.log("Sobre creado:", documentSetId);
+    } finally {
+        client.close();
+    }
+}
+
+example();
 ```
 
-### Descargar Documento Firmado en Java
+## 🍎 Uso desde Swift/iOS
 
-```java
-import java.nio.file.Files;
-import java.nio.file.Paths;
+Después de compilar el framework para iOS, puedes usarlo desde Swift:
 
-client.getDocuments().downloadSignedDocument(documentId)
-    .thenAccept(bytes -> {
-        try {
-            Files.write(Paths.get("documento_firmado.pdf"), bytes);
-            System.out.println("Documento guardado correctamente");
-        } catch (Exception e) {
-            System.err.println("Error al guardar: " + e.getMessage());
+```swift
+import PscSdk
+
+class PscExample {
+    func createDocumentSet() {
+        let client = PscClientKt.production(apiKey: "tu-api-key")
+        
+        // Crear sobre
+        let documentSet = SimpleDocumentSet(
+            documentSetName: "Mi Contrato",
+            description: "Contrato de servicios",
+            reference: nil,
+            teamId: nil,
+            senderName: "Mi Empresa",
+            senderMail: "empresa@example.com",
+            expirationDaysTimeout: 30,
+            ltv: false,
+            corporateSignature: nil,
+            document: document,
+            recipient: recipient
+        )
+        
+        // Crear sobre de forma asíncrona
+        PscSdkHelper.createDocumentSet(client: client, documentSet: documentSet) { documentSetId, error in
+            if let id = documentSetId {
+                print("Sobre creado: \(id)")
+            } else if let error = error {
+                print("Error: \(error.localizedDescription)")
+            }
+            
+            client.close()
         }
-    });
+    }
+}
 ```
 
 ## 🛠️ API Avanzada
@@ -323,46 +428,6 @@ runBlocking {
 }
 ```
 
-### Usar con Flow
-
-```kotlin
-import kotlinx.coroutines.flow.*
-
-// Procesar sobres como stream
-runBlocking {
-    flowOf("sobre1", "sobre2", "sobre3")
-        .map { sobreId ->
-            client.documentSets.getDocumentSet(sobreId)
-        }
-        .filter { info ->
-            info.statusCode == DocumentSetStatusCode.COMPLETED
-        }
-        .collect { info ->
-            println("Sobre completado: ${info.documentSetName}")
-        }
-}
-```
-
-## 🔧 Utilidades
-
-### FileUtils
-
-```kotlin
-import com.firmar.online.psc.util.FileUtils
-
-// Convertir archivo a Base64
-val base64Content = FileUtils.fileToBase64("documento.pdf")
-
-// Validar Base64
-val isValid = FileUtils.isValidBase64(base64Content)
-
-// Guardar bytes como archivo
-FileUtils.saveBytes(documentBytes, "documento_descargado.pdf")
-
-// Detectar tipo MIME
-val mimeType = FileUtils.detectContentType("documento.pdf")
-```
-
 ## 📋 Tipos de Firma Soportados
 
 | Tipo | Descripción |
@@ -380,24 +445,26 @@ val mimeType = FileUtils.detectContentType("documento.pdf")
 ### Gestión de Recursos
 
 ```kotlin
-// Usar use para cerrar automáticamente
-PscClient.production("api-key").use { client ->
+// Cerrar el cliente cuando ya no se necesite
+val client = PscClient.production("api-key")
+try {
     // Operaciones con el cliente
     val result = client.documentSets.createSimpleDocumentSet(documentSet)
+} finally {
+    client.close()
 }
-// Cliente se cierra automáticamente
 ```
 
 ### Configuración Segura
 
 ```kotlin
-// ✅ Usar variables de entorno
-val client = PscClient.fromEnvironment()
+// ✅ Usar variables de entorno (JVM)
+val client = PscClientJvm.fromEnvironment()
 
 // ✅ Usar archivos de configuración
 val config = pscConfig {
-    apiKey = System.getProperty("psc.api.key")
-    baseUrl = System.getProperty("psc.base.url")
+    apiKey = obtenerApiKeySegura()
+    baseUrl = obtenerUrlSegura()
 }
 
 // ❌ NO hardcodear credenciales
@@ -406,104 +473,13 @@ val config = pscConfig {
 }
 ```
 
-### Retry con Exponential Backoff
-
-```kotlin
-import kotlinx.coroutines.delay
-import kotlin.math.pow
-
-suspend fun <T> retryWithBackoff(
-    maxRetries: Int = 3,
-    initialDelayMs: Long = 1000,
-    block: suspend () -> T
-): T {
-    repeat(maxRetries) { attempt ->
-        try {
-            return block()
-        } catch (e: PscApiException) {
-            if (attempt == maxRetries - 1) throw e
-            
-            val delayMs = (initialDelayMs * 2.0.pow(attempt)).toLong()
-            delay(delayMs)
-        }
-    }
-    error("Should not reach here")
-}
-
-// Uso
-val result = retryWithBackoff {
-    client.documentSets.createSimpleDocumentSet(documentSet)
-}
-```
-
-## 🧪 Testing
-
-### Test con MockK
-
-```kotlin
-import io.mockk.*
-import kotlinx.coroutines.test.runTest
-
-@Test
-fun `should create document set successfully`() = runTest {
-    val mockClient = mockk<PscClient>()
-    val expectedId = "test-id"
-    
-    coEvery { 
-        mockClient.documentSets.createSimpleDocumentSet(any()) 
-    } returns expectedId
-    
-    val result = mockClient.documentSets.createSimpleDocumentSet(documentSet)
-    
-    assertEquals(expectedId, result)
-    coVerify { mockClient.documentSets.createSimpleDocumentSet(documentSet) }
-}
-```
-
 ## 📚 Ejemplos Completos
 
 Ver los directorios:
-- `src/main/kotlin/com/firmar/online/psc/example/` para ejemplos en Kotlin
+- `src/jvmMain/kotlin/com/firmar/online/psc/example/` para ejemplos en Kotlin/JVM
+- `src/jsMain/kotlin/com/firmar/online/psc/example/` para ejemplos en Kotlin/JS
+- `src/iosMain/kotlin/com/firmar/online/psc/example/` para ejemplos en Kotlin/iOS
 - `src/main/java/com/firmar/online/psc/example/` para ejemplos en Java
-
-## 🆚 Comparación con SDK Java
-
-| Característica | Kotlin SDK | Java SDK |
-|----------------|------------|----------|
-| **Sintaxis** | DSL fluido | Builder pattern |
-| **Asíncrono** | Coroutines nativas | CompletableFuture |
-| **Null Safety** | Nativo | Anotaciones |
-| **Serialización** | Kotlinx Serialization | Jackson |
-| **HTTP Client** | Ktor | OkHttp |
-| **Tamaño** | Más compacto | Más verboso |
-
-## 🔄 Migración desde Java SDK
-
-```kotlin
-// Java SDK
-PscConfig config = PscConfig.builder()
-    .apiKey("api-key")
-    .build();
-PscClient client = new PscClient(config);
-
-// Kotlin SDK
-val client = PscClient.production("api-key")
-```
-
-```kotlin
-// Java SDK
-SimpleDocumentSet documentSet = new SimpleDocumentSet();
-documentSet.setDocumentSetName("Test");
-documentSet.setSenderMail("test@example.com");
-// ... más configuración
-
-// Kotlin SDK
-val documentSet = simpleDocumentSet {
-    documentSetName = "Test"
-    senderMail = "test@example.com"
-    // ... configuración fluida
-}
-```
 
 ## 📖 Documentación Adicional
 
