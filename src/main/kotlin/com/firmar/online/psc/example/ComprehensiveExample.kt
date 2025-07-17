@@ -52,7 +52,7 @@ private fun setupClient(): PscClient {
     
     // Opción 1: Configuración manual
     val config = pscConfig {
-        apiKey = "7715b86c-14ac-4118-a91a-58b13f422e39" // Solo para ejemplo
+        apiKey = "[INSERTE-SU-API-KEY]" // Reemplazar con su API key real
         baseUrl = "https://restapi.firmar.online"
         enableLogging = true
         connectTimeoutMs = 30_000

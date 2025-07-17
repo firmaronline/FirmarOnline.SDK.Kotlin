@@ -4,12 +4,15 @@
   "description": "JavaScript/TypeScript SDK para la API REST de Firmar Online PSC",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "type": "module",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "test": "jest",
-    "example": "node examples/basic-example.js",
-    "example-ts": "ts-node examples/typescript-example.ts"
+    "example:basic": "node examples/basic-example.js",
+    "example:advanced": "node examples/advanced-example.js",
+    "example:ts": "ts-node --esm examples/typescript-example.ts",
+    "example": "echo \"Ejecutando ejemplo básico...\" && npm run example:basic"
   },
   "keywords": [
     "psc",

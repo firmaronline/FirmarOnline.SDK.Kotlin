@@ -19,7 +19,7 @@ public class PscSdkJavaExample {
     public static void main(String[] args) {
         try {
             // Crear cliente usando el adaptador Java
-            PscClientJava client = PscClientJava.production("7715b86c-14ac-4118-a91a-58b13f422e39");
+            PscClientJava client = PscClientJava.production("[INSERTE-SU-API-KEY]");
             
             System.out.println("🚀 Iniciando ejemplo de SDK PSC desde Java");
             
@@ -71,8 +71,8 @@ public class PscSdkJavaExample {
             
             // Crear destinatario
             SingleDocumentRecipient recipient = new SingleDocumentRecipient(
-                "Santiago Castaño",        // name
-                "santiago.castano@edatalia.com", // email
+                "Recipiente Empresa",        // name
+                "recipiente@example.com", // email
                 null,                      // cardId
                 null,                      // phoneNumber
                 null,                      // deviceId

@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  */
 public class JavaAdvancedExample {
 
-    private static final String API_KEY = "7715b86c-14ac-4118-a91a-58b13f422e39";
+    private static final String API_KEY = "[INSERTE-SU-API-KEY]";
     
     public static void main(String[] args) {
         System.out.println("🚀 PSC SDK Java - Ejemplos Avanzados");

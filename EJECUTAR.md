@@ -95,7 +95,7 @@ Cuando ejecutes el ejemplo, deberías ver:
   - Fecha creación: 2025-07-16T10:00:00Z
   - Remitente: Mi Empresa Kotlin (empresa@example.com)
 👥 Destinatarios:
-    - Santiago Castaño (santiago.castano@edatalia.com)
+    - Recipiente Empresa (recipiente@example.com)
       └─ Acción: BIO_SIGNATURE - Estado: CREATED
 📄 Documentos:
     - Contrato.pdf (1 páginas)

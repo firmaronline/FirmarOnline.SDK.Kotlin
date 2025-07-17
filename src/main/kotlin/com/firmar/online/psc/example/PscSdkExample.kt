@@ -18,7 +18,7 @@ fun main() = runBlocking {
     try {
         // Configuración del cliente usando DSL
         val config = pscConfig {
-            apiKey = "7715b86c-14ac-4118-a91a-58b13f422e39" // ⚠️ Solo para debugging
+            apiKey = "[INSERTE-SU-API-KEY]" // Reemplazar con su API key real
             baseUrl = "https://restapi.firmar.online"
             enableLogging = true
         }
@@ -74,8 +74,8 @@ private suspend fun createSimpleDocumentSetWithDsl(client: PscClient): String? {
             
             // Configurar destinatario
             recipient {
-                name = "Santiago Castaño"
-                email = "santiago.castano@edatalia.com"
+                name = "Recipiente Empresa"
+                email = "recipiente@example.com"
                 actionType = RecipientActionType.BIO_SIGNATURE
                 authType = RecipientAuthenticationType.BASIC
                 

@@ -96,7 +96,7 @@ BUILD SUCCESSFUL in 3s
 📋 Información del sobre:
   - Estado: CREATED
   - Fecha creación: 2025-07-16T13:26:29Z
-  - Destinatarios: Santiago Castaño (santiago.castano@edatalia.com)
+  - Destinatarios: Recipiente Empresa (recipiente@example.com)
   - Documentos: Contrato.pdf
 ```
 

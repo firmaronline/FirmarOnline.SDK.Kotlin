@@ -15,9 +15,22 @@ actual object Base64Utils {
      * @return String en formato Base64
      */
     actual fun encode(bytes: ByteArray): String {
-        val uint8Array = bytes.toTypedArray().toUint8Array()
-        val binary = uint8Array.toBase64Binary()
-        return js("btoa(binary)") as String
+        // Usar la API de JS para codificar a Base64
+        val uint8Array = js("new Uint8Array(bytes.length)")
+        for (i in bytes.indices) {
+            uint8Array[i] = bytes[i]
+        }
+        
+        // Convertir a string binario
+        val binary = StringBuilder()
+        val len = js("uint8Array.length") as Int
+        for (i in 0 until len) {
+            val char = js("String.fromCharCode(uint8Array[i])") as String
+            binary.append(char)
+        }
+        
+        // Codificar a Base64
+        return js("btoa(binary.toString())") as String
     }
     
     /**
@@ -27,9 +40,16 @@ actual object Base64Utils {
      * @return Array de bytes decodificado
      */
     actual fun decode(base64: String): ByteArray {
+        // Decodificar de Base64 a string binario
         val binary = js("atob(base64)") as String
-        val bytes = binary.toUint8Array()
-        return bytes.toByteArray()
+        
+        // Convertir a ByteArray
+        val bytes = ByteArray(binary.length)
+        for (i in binary.indices) {
+            bytes[i] = binary[i].code.toByte()
+        }
+        
+        return bytes
     }
     
     /**
@@ -40,32 +60,5 @@ actual object Base64Utils {
      */
     actual fun isValid(base64: String): Boolean {
         return BASE64_REGEX.test(base64) && base64.length % 4 == 0
-    }
-    
-    // Extensiones privadas para conversión de tipos
-    private fun Array<Byte>.toUint8Array(): dynamic {
-        val array = js("new Uint8Array(this.length)")
-        for (i in this.indices) {
-            array[i] = this[i]
-        }
-        return array
-    }
-    
-    private fun dynamic.toByteArray(): ByteArray {
-        val length = this.length as Int
-        val result = ByteArray(length)
-        for (i in 0 until length) {
-            result[i] = (this[i] as Int).toByte()
-        }
-        return result
-    }
-    
-    private fun dynamic.toBase64Binary(): String {
-        val length = this.length as Int
-        val result = StringBuilder(length)
-        for (i in 0 until length) {
-            result.append(js("String.fromCharCode(this[i])") as String)
-        }
-        return result.toString()
     }
 }

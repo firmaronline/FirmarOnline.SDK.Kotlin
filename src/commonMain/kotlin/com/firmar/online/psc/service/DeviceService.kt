@@ -45,19 +45,8 @@ class DeviceService(
      */
     suspend fun deleteDevice(userId: String, deviceId: String): Boolean {
         val endpoint = "api/v1/users/$userId/devices/$deviceId"
-        return try {
-            val response = httpClient.delete("$baseUrl/$endpoint") {
-                header("Authorization", authHeader)
-            }
-            handleResponse<Boolean>(response)
-        } catch (e: Exception) {
-            when (e) {
-                is com.firmar.online.psc.exception.PscApiException, 
-                is com.firmar.online.psc.exception.PscNetworkException, 
-                is com.firmar.online.psc.exception.PscSerializationException -> throw e
-                else -> throw com.firmar.online.psc.exception.PscNetworkException("Error de red: ${e.message}", e)
-            }
-        }
+        // Usamos post con método DELETE para mantener la compatibilidad entre plataformas
+        return post<Unit, Boolean>(endpoint, Unit)
     }
 }
 
