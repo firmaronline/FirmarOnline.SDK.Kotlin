@@ -17,8 +17,7 @@ kotlin {
     // Configuración para JVM (Java/Kotlin)
     jvm {
         jvmToolchain(8)
-        withJavadocJar()
-        withSourcesJar()
+        withJava()
     }
     
     // Configuración para JavaScript
@@ -28,37 +27,17 @@ kotlin {
         binaries.executable()
     }
     
-    // Configuración para WebAssembly
-    wasm {
-        browser()
-        binaries.executable()
-    }
+    // Aplicar plantilla de jerarquía predeterminada para iOS y macOS
+    applyDefaultHierarchyTemplate()
     
     // Configuración para iOS
-    ios {
-        binaries {
-            framework {
-                baseName = "PscSdk"
-            }
-        }
-    }
+    iosX64()
+    iosArm64()
+    iosSimulatorArm64()
     
     // Configuración para macOS
-    macosX64 {
-        binaries {
-            framework {
-                baseName = "PscSdk"
-            }
-        }
-    }
-    
-    macosArm64 {
-        binaries {
-            framework {
-                baseName = "PscSdk"
-            }
-        }
-    }
+    macosX64()
+    macosArm64()
     
     // Configuración de los source sets
     sourceSets {
@@ -101,12 +80,6 @@ kotlin {
         val jsMain by getting {
             dependencies {
                 implementation("io.ktor:ktor-client-js:2.3.5")
-            }
-        }
-        
-        val wasmMain by getting {
-            dependencies {
-                implementation("io.ktor:ktor-client-js:2.3.5") // Usar cliente JS para WASM
             }
         }
         
