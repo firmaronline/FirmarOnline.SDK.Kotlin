@@ -142,7 +142,7 @@ class DocumentSetServiceJava(private val client: PscClient) {
      * @param documentSetId ID del sobre de documentos
      * @return CompletableFuture con el estado del sobre
      */
-    fun getDocumentSetStatus(documentSetId: String): CompletableFuture<DocumentSetStatusCode> {
+    fun getDocumentSetStatus(documentSetId: String): CompletableFuture<Int> {
         return runAsync { client.documentSets.getDocumentSetStatus(documentSetId) }
     }
 
@@ -159,13 +159,10 @@ class DocumentSetServiceJava(private val client: PscClient) {
     /**
      * Lista los sobres de documentos.
      *
-     * @param page Número de página (opcional)
-     * @param pageSize Tamaño de página (opcional)
      * @return CompletableFuture con la lista de sobres
      */
-    @JvmOverloads
-    fun listDocumentSets(page: Int? = null, pageSize: Int? = null): CompletableFuture<List<DocumentSetInfo>> {
-        return runAsync { client.documentSets.listDocumentSets(page, pageSize) }
+    fun listDocumentSets(): CompletableFuture<List<DocumentSetInfo>> {
+        return runAsync { client.documentSets.listDocumentSets() }
     }
 
     /**
@@ -174,7 +171,7 @@ class DocumentSetServiceJava(private val client: PscClient) {
      * @param documentSetId ID del sobre de documentos
      * @return CompletableFuture con el resultado de la operación
      */
-    fun cancelDocumentSet(documentSetId: String): CompletableFuture<Boolean> {
+    fun cancelDocumentSet(documentSetId: String): CompletableFuture<Unit> {
         return runAsync { client.documentSets.cancelDocumentSet(documentSetId) }
     }
 
@@ -184,7 +181,7 @@ class DocumentSetServiceJava(private val client: PscClient) {
      * @param documentSetId ID del sobre de documentos
      * @return CompletableFuture con el resultado de la operación
      */
-    fun purgeDocumentSet(documentSetId: String): CompletableFuture<Boolean> {
+    fun purgeDocumentSet(documentSetId: String): CompletableFuture<Unit> {
         return runAsync { client.documentSets.purgeDocumentSet(documentSetId) }
     }
 
@@ -194,7 +191,7 @@ class DocumentSetServiceJava(private val client: PscClient) {
      * @param documentSetId ID del sobre de documentos
      * @return CompletableFuture con el resultado de la operación
      */
-    fun sendReminder(documentSetId: String): CompletableFuture<Boolean> {
+    fun sendReminder(documentSetId: String): CompletableFuture<Unit> {
         return runAsync { client.documentSets.sendReminder(documentSetId) }
     }
 }
@@ -207,11 +204,12 @@ class DocumentServiceJava(private val client: PscClient) {
     /**
      * Obtiene información de un documento.
      *
+     * @param documentSetId ID del sobre de documentos
      * @param documentId ID del documento
      * @return CompletableFuture con la información del documento
      */
-    fun getDocument(documentId: String): CompletableFuture<DocumentInfo> {
-        return runAsync { client.documents.getDocument(documentId) }
+    fun getDocument(documentSetId: String, documentId: String): CompletableFuture<DocumentInfo> {
+        return runAsync { client.documents.getDocument(documentSetId, documentId) }
     }
 
     /**
@@ -225,23 +223,25 @@ class DocumentServiceJava(private val client: PscClient) {
     }
 
     /**
-     * Descarga un documento en formato binario.
+     * Descarga la versión original de un documento.
      *
+     * @param documentSetId ID del sobre de documentos
      * @param documentId ID del documento
      * @return CompletableFuture con los bytes del documento
      */
-    fun downloadDocument(documentId: String): CompletableFuture<ByteArray> {
-        return runAsync { client.documents.downloadDocument(documentId) }
+    fun downloadOriginalDocument(documentSetId: String, documentId: String): CompletableFuture<ByteArray> {
+        return runAsync { client.documents.downloadOriginalDocument(documentSetId, documentId) }
     }
 
     /**
      * Descarga un documento firmado en formato binario.
      *
+     * @param documentSetId ID del sobre de documentos
      * @param documentId ID del documento
      * @return CompletableFuture con los bytes del documento firmado
      */
-    fun downloadSignedDocument(documentId: String): CompletableFuture<ByteArray> {
-        return runAsync { client.documents.downloadSignedDocument(documentId) }
+    fun downloadSignedDocument(documentSetId: String, documentId: String): CompletableFuture<ByteArray> {
+        return runAsync { client.documents.downloadSignedDocument(documentSetId, documentId) }
     }
 }
 
@@ -251,13 +251,12 @@ class DocumentServiceJava(private val client: PscClient) {
 class DeviceServiceJava(private val client: PscClient) {
 
     /**
-     * Lista los dispositivos de un usuario.
+     * Lista los dispositivos del usuario actual.
      *
-     * @param userId ID del usuario
      * @return CompletableFuture con la lista de dispositivos
      */
-    fun listUserDevices(userId: String): CompletableFuture<List<UserDevice>> {
-        return runAsync { client.devices.listUserDevices(userId) }
+    fun listUserDevices(): CompletableFuture<List<UserDevice>> {
+        return runAsync { client.devices.listUserDevices() }
     }
 
     /**

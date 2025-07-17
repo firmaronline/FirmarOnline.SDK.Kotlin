@@ -35,7 +35,7 @@ public class PscSdkJavaExample {
             client.close();
             
         } catch (Exception e) {
-            System.err.println("❌ Error: " + e.getMessage());
+            System.err.println("Error: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -76,11 +76,11 @@ public class PscSdkJavaExample {
                 null,                      // cardId
                 null,                      // phoneNumber
                 null,                      // deviceId
+                null,                      // accessCode
+                null,                      // attachments
                 RecipientAuthenticationType.BASIC, // authType
                 RecipientActionType.BIO_SIGNATURE, // actionType
-                widget,                    // widget
-                null,                      // accessCode
-                null                       // attachments
+                widget                     // widget
             );
             
             // Crear sobre
@@ -106,7 +106,7 @@ public class PscSdkJavaExample {
             return documentSetId;
             
         } catch (Exception e) {
-            System.err.println("❌ Error al crear sobre: " + e.getMessage());
+            System.err.println("Error al crear sobre: " + e.getMessage());
             e.printStackTrace();
             return null;
         }
@@ -149,7 +149,7 @@ public class PscSdkJavaExample {
             }
             
         } catch (Exception e) {
-            System.err.println("❌ Error al obtener información del sobre: " + e.getMessage());
+            System.err.println("Error al obtener información del sobre: " + e.getMessage());
             e.printStackTrace();
         }
     }
